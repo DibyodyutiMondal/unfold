@@ -9,7 +9,9 @@
     }
   },
   "devDependencies": {
-    "vitepress": "^1.6.4"
+    "typescript": "7.0.2",
+    "vitepress": "1.6.4",
+    "vue": "3.5.45"
   },
   "scripts": {
     "docs:dev": "vitepress dev",
