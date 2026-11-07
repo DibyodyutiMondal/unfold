@@ -5,6 +5,10 @@ export default defineConfig({
   title: "Rohan India",
   description: " ",
   cleanUrls: true,
+  vite: {
+    // Resolve imports from the linked path (bezalel -> OneDrive) so node_modules is found
+    resolve: { preserveSymlinks: true }
+  },
   // Serve folder index pages at /folder instead of redirecting to /folder/
   rewrites: {
     ':dir/index.md': ':dir.md'
