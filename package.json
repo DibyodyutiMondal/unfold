@@ -1,21 +1,25 @@
 {
   "name": "doc-server",
+  "bin": {
+    "docs": "./bin/docs.ts"
+  },
   "type": "module",
+  "scripts": {
+    "docs:dev": "vitepress dev",
+    "docs:build": "vitepress build",
+    "docs:preview": "vitepress preview"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.6",
+    "typescript": "7.0.2",
+    "vitepress": "1.6.4",
+    "vue": "3.5.45"
+  },
   "devEngines": {
     "packageManager": {
       "name": "pnpm",
       "version": "12.18.0",
       "onFail": "download"
     }
-  },
-  "devDependencies": {
-    "typescript": "7.0.2",
-    "vitepress": "1.6.4",
-    "vue": "3.5.45"
-  },
-  "scripts": {
-    "docs:dev": "vitepress dev",
-    "docs:build": "vitepress build",
-    "docs:preview": "vitepress preview"
   }
 }
