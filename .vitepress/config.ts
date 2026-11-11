@@ -7,6 +7,7 @@ import { pathToFileURL } from "node:url";
 import { defineConfig } from "vitepress";
 import { defaults } from "./defaults";
 import { deepMerge } from "./merge";
+import { createLinks } from "./links";
 
 // Site root: DOCS_DIR (set by bin/docs.ts) or this project when run directly.
 const projectRoot = resolve(import.meta.dirname, "..");
@@ -33,13 +34,18 @@ for (const file of ["docs.config.ts", "docs.config.mjs", "docs.config.js"]) {
 // Pages outside this project can't resolve `vue` by themselves.
 const vueDir = dirname(createRequire(import.meta.url).resolve("vue/package.json"));
 
+const links = createLinks(docsDir);
+
 const base = {
   title: name,
   srcDir: docsDir,
   cacheDir: resolve(tmpRoot, "cache"),
   outDir: resolve(tmpRoot, "dist"),
   srcExclude: ["**/node_modules/**", "**/.*/**"],
+  markdown: { config: links.markdown },
+  buildEnd: links.buildEnd,
   vite: {
+    plugins: [links.vitePlugin],
     resolve: { alias: [{ find: /^vue(\/.*)?$/, replacement: `${vueDir}$1` }] },
     server: { fs: { allow: [docsDir, projectRoot] } },
   },
