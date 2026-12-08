@@ -1,6 +1,6 @@
 import { createRequire } from "node:module";
 import { basename, dirname, resolve } from "node:path";
-import { existsSync } from "node:fs";
+import { existsSync, realpathSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import { pathToFileURL } from "node:url";
@@ -34,6 +34,17 @@ for (const file of ["docs.config.ts", "docs.config.mjs", "docs.config.js"]) {
 // Pages outside this project can't resolve `vue` by themselves.
 const vueDir = dirname(createRequire(import.meta.url).resolve("vue/package.json"));
 
+// VitePress asks Vite to prebundle `vitepress > <dep>`, but Vite looks `vitepress` up from the
+// served folder (which has no node_modules). Rewrite those entries to plain package names and
+// alias the names to the real install dirs, so prebundling works for any folder.
+const vitepressPkg = realpathSync(
+  dirname(createRequire(import.meta.url).resolve("vitepress/package.json")),
+);
+const vitepressDeps = ["@vue/devtools-api", "@vueuse/core"].map((dep) => ({
+  dep,
+  dir: realpathSync(resolve(vitepressPkg, "..", dep)), // pnpm: deps are siblings
+}));
+
 const links = createLinks(docsDir);
 
 const base = {
@@ -45,8 +56,30 @@ const base = {
   markdown: { config: links.markdown },
   buildEnd: links.buildEnd,
   vite: {
-    plugins: [links.vitePlugin],
-    resolve: { alias: [{ find: /^vue(\/.*)?$/, replacement: `${vueDir}$1` }] },
+    plugins: [
+      links.vitePlugin,
+      {
+        name: "doc-server:vitepress-prebundle",
+        enforce: "post" as const,
+        config(config: { optimizeDeps?: { include?: string[] } }) {
+          const include = config.optimizeDeps?.include;
+          if (include) {
+            config.optimizeDeps!.include = include.map((id) =>
+              id.startsWith("vitepress > ") ? id.slice("vitepress > ".length) : id,
+            );
+          }
+        },
+      },
+    ],
+    resolve: {
+      alias: [
+        { find: /^vue(\/.*)?$/, replacement: `${vueDir}$1` },
+        ...vitepressDeps.map(({ dep, dir }) => ({
+          find: new RegExp(`^${dep}$`),
+          replacement: dir,
+        })),
+      ],
+    },
     server: { fs: { allow: [docsDir, projectRoot] } },
   },
 };
