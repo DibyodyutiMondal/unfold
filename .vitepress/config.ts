@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import { pathToFileURL } from "node:url";
 import { defineConfig } from "vitepress";
+import tailwindcss from "@tailwindcss/vite";
 import { defaults } from "./defaults";
 import { deepMerge } from "./merge";
 import { createLinks } from "./links";
@@ -58,6 +59,19 @@ const base = {
   vite: {
     plugins: [
       links.vitePlugin,
+      tailwindcss(),
+      {
+        // Tailwind's content scanner only looks under the CSS file's own
+        // project tree by default. Point it at the folder actually being
+        // served, which is only known at runtime via DOCS_DIR.
+        name: "doc-server:tailwind-source",
+        enforce: "pre" as const,
+        transform(code: string, id: string) {
+          if (!id.endsWith("tailwind.css")) return;
+          const glob = `${docsDir.replace(/\\/g, "/")}/**/*.{md,vue,html}`;
+          return `${code}\n@source "${glob}";\n`;
+        },
+      },
       {
         name: "doc-server:vitepress-prebundle",
         enforce: "post" as const,

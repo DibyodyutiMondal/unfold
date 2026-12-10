@@ -1,0 +1,5 @@
+/* Tailwind utility classes, usable directly in served markdown/HTML/Vue content.
+   The actual `@source` glob (pointing at the folder being served) is injected
+   at build time by the doc-server:tailwind-source vite plugin in config.ts,
+   since that folder is only known at runtime (DOCS_DIR). */
+@import "tailwindcss";

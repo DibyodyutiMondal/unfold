@@ -128,3 +128,15 @@
 .DocSearch {
   --docsearch-primary-color: var(--vp-c-brand-1) !important;
 }
+
+/**
+ * Print
+ * -------------------------------------------------------------------------- */
+
+@media print {
+  .custom-block,
+  .custom-block * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
