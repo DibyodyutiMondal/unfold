@@ -1,6 +1,6 @@
 import { createRequire } from "node:module";
 import { basename, dirname, resolve } from "node:path";
-import { existsSync, realpathSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import { pathToFileURL } from "node:url";
@@ -46,6 +46,21 @@ const vitepressDeps = ["@vue/devtools-api", "@vueuse/core"].map((dep) => ({
   dir: realpathSync(resolve(vitepressPkg, "..", dep)), // pnpm: deps are siblings
 }));
 
+// Make `motion` (motion.dev) importable from any served folder: alias every subpath export
+// (`motion`, `motion/react`, `motion/mini`, ...) to its ESM file in this project's install.
+const motionDir = realpathSync(
+  dirname(createRequire(import.meta.url).resolve("motion/package.json")),
+);
+const motionExports: Record<string, { import?: string }> = JSON.parse(
+  readFileSync(resolve(motionDir, "package.json"), "utf8"),
+).exports;
+const motionAliases = Object.entries(motionExports)
+  .filter(([, target]) => target.import)
+  .map(([sub, target]) => ({
+    find: new RegExp(`^motion${sub === "." ? "" : sub.slice(1)}$`),
+    replacement: resolve(motionDir, target.import!),
+  }));
+
 const links = createLinks(docsDir);
 
 const base = {
@@ -88,6 +103,7 @@ const base = {
     resolve: {
       alias: [
         { find: /^vue(\/.*)?$/, replacement: `${vueDir}$1` },
+        ...motionAliases,
         ...vitepressDeps.map(({ dep, dir }) => ({
           find: new RegExp(`^${dep}$`),
           replacement: dir,
