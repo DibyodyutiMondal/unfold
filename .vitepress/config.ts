@@ -1,6 +1,6 @@
 import { createRequire } from "node:module";
 import { basename, dirname, resolve } from "node:path";
-import { existsSync, readFileSync, realpathSync } from "node:fs";
+import { existsSync, realpathSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import { pathToFileURL } from "node:url";
@@ -9,6 +9,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { defaults } from "./defaults";
 import { deepMerge } from "./merge";
 import { createLinks } from "./links";
+import { packageAliases } from "./packages";
 
 // Site root: DOCS_DIR (set by bin/docs.ts) or this project when run directly.
 const projectRoot = resolve(import.meta.dirname, "..");
@@ -46,20 +47,31 @@ const vitepressDeps = ["@vue/devtools-api", "@vueuse/core"].map((dep) => ({
   dir: realpathSync(resolve(vitepressPkg, "..", dep)), // pnpm: deps are siblings
 }));
 
-// Make `motion` (motion.dev) importable from any served folder: alias every subpath export
-// (`motion`, `motion/react`, `motion/mini`, ...) to its ESM file in this project's install.
-const motionDir = realpathSync(
-  dirname(createRequire(import.meta.url).resolve("motion/package.json")),
-);
-const motionExports: Record<string, { import?: string }> = JSON.parse(
-  readFileSync(resolve(motionDir, "package.json"), "utf8"),
-).exports;
-const motionAliases = Object.entries(motionExports)
-  .filter(([, target]) => target.import)
-  .map(([sub, target]) => ({
-    find: new RegExp(`^motion${sub === "." ? "" : sub.slice(1)}$`),
-    replacement: resolve(motionDir, target.import!),
-  }));
+// Packages from this project's node_modules that served folders can import (theme.ts, .vue, md
+// scripts). Add a name here to expose another one, with all its subpath exports.
+const exposedPackages = ["motion"];
+const packageAliasEntries = exposedPackages.flatMap(packageAliases);
+
+// Optional per-folder theme: <docs dir>/theme.ts (layout slots, enhanceApp, global components)
+// and <docs dir>/theme.css. Exposed as virtual modules that resolve to an empty module when the
+// file is absent, so folders without them are unaffected.
+const emptyId = "\0virtual:doc-server/empty";
+const themeVirtuals: Record<string, string> = {
+  "virtual:doc-server/theme": resolve(docsDir, "theme.ts"),
+  "virtual:doc-server/theme.css": resolve(docsDir, "theme.css"),
+};
+const themePlugin = {
+  name: "doc-server:folder-theme",
+  enforce: "pre" as const,
+  resolveId(id: string) {
+    const file = themeVirtuals[id];
+    if (!file) return;
+    return existsSync(file) ? file : emptyId;
+  },
+  load(id: string) {
+    if (id === emptyId) return "export default {}";
+  },
+};
 
 const links = createLinks(docsDir);
 
@@ -74,6 +86,7 @@ const base = {
   vite: {
     plugins: [
       links.vitePlugin,
+      themePlugin,
       tailwindcss(),
       {
         // Tailwind's content scanner only looks under the CSS file's own
@@ -103,7 +116,7 @@ const base = {
     resolve: {
       alias: [
         { find: /^vue(\/.*)?$/, replacement: `${vueDir}$1` },
-        ...motionAliases,
+        ...packageAliasEntries,
         ...vitepressDeps.map(({ dep, dir }) => ({
           find: new RegExp(`^${dep}$`),
           replacement: dir,
