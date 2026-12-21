@@ -18,7 +18,7 @@ const name = basename(docsDir);
 // Temp location, unique per folder (name + short hash of its full path)
 const tmpRoot = resolve(
   tmpdir(),
-  "doc-server",
+  "unfold",
   `${name}-${createHash("sha1").update(docsDir).digest("hex").slice(0, 8)}`,
 );
 
@@ -55,13 +55,13 @@ const packageAliasEntries = exposedPackages.flatMap(packageAliases);
 // Optional per-folder theme: <docs dir>/theme.ts (layout slots, enhanceApp, global components)
 // and <docs dir>/theme.css. Exposed as virtual modules that resolve to an empty module when the
 // file is absent, so folders without them are unaffected.
-const emptyId = "\0virtual:doc-server/empty";
+const emptyId = "\0virtual:unfold/empty";
 const themeVirtuals: Record<string, string> = {
-  "virtual:doc-server/theme": resolve(docsDir, "theme.ts"),
-  "virtual:doc-server/theme.css": resolve(docsDir, "theme.css"),
+  "virtual:unfold/theme": resolve(docsDir, "theme.ts"),
+  "virtual:unfold/theme.css": resolve(docsDir, "theme.css"),
 };
 const themePlugin = {
-  name: "doc-server:folder-theme",
+  name: "unfold:folder-theme",
   enforce: "pre" as const,
   resolveId(id: string) {
     const file = themeVirtuals[id];
@@ -92,7 +92,7 @@ const base = {
         // Tailwind's content scanner only looks under the CSS file's own
         // project tree by default. Point it at the folder actually being
         // served, which is only known at runtime via DOCS_DIR.
-        name: "doc-server:tailwind-source",
+        name: "unfold:tailwind-source",
         enforce: "pre" as const,
         transform(code: string, id: string) {
           if (!id.endsWith("tailwind.css")) return;
@@ -101,7 +101,7 @@ const base = {
         },
       },
       {
-        name: "doc-server:vitepress-prebundle",
+        name: "unfold:vitepress-prebundle",
         enforce: "post" as const,
         config(config: { optimizeDeps?: { include?: string[] } }) {
           const include = config.optimizeDeps?.include;
@@ -127,5 +127,5 @@ const base = {
   },
 };
 
-// Precedence: built-in base < doc-server defaults < the folder's docs.config
+// Precedence: built-in base < unfold defaults < the folder's docs.config
 export default defineConfig(deepMerge(deepMerge(base, defaults), overrides));

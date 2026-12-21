@@ -32,7 +32,7 @@ export function createLinks(docsDir: string) {
   const assets = new Set<string>();
 
   function markdown(md: any) {
-    md.core.ruler.push('doc-server-links', (state: any) => {
+    md.core.ruler.push('unfold-links', (state: any) => {
       const file: string | undefined = state.env?.realPath ?? state.env?.path;
       if (!file) return;
       const fromDir = posix.dirname(toPosix(relative(docsDir, file)));
@@ -73,7 +73,7 @@ export function createLinks(docsDir: string) {
   }
 
   const vitePlugin = {
-    name: 'doc-server-assets',
+    name: 'unfold-assets',
     configureServer(server: any) {
       server.middlewares.use((req: any, res: any, next: () => void) => {
         if (req.method !== 'GET' && req.method !== 'HEAD') return next();

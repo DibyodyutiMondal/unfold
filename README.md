@@ -1,4 +1,4 @@
-# ⚡ doc-server
+# ⚡ unfold
 
 **Point it at any folder. Get a beautiful site. Instantly.**
 
@@ -12,7 +12,7 @@ Rich docs (reports, specs, research, diagrams, PDFs) are mostly read, not writte
 - 🌐 **HTML** can do anything, but needs a full editor and drifts in style.
 - 🏗️ **Docs frameworks** look great, but need a project and a build step per folder.
 
-doc-server fills the gap: keep plain content in your folder, get a consistent VitePress site on top. No `node_modules`, types or tooling needed, which suits AI agents writing the docs.
+unfold fills the gap: keep plain content in your folder, get a consistent VitePress site on top. No `node_modules`, types or tooling needed, which suits AI agents writing the docs.
 
 **Most useful when:**
 
@@ -56,8 +56,8 @@ None of this is needed to get started. Reach for it when the defaults aren't eno
 You need [Node.js](https://nodejs.org) 26+ (it runs the TypeScript launcher directly) and [pnpm](https://pnpm.io).
 
 ```sh
-git clone <this repo> doc-server
-cd doc-server
+git clone <this repo> unfold
+cd unfold
 pnpm install
 pnpm link --global   # optional: puts the `docs` command on your PATH
 ```

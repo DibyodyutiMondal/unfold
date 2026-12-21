@@ -2,11 +2,11 @@
 import { h } from "vue";
 import type { Theme } from "vitepress";
 import DefaultTheme from "vitepress/theme";
-import folderTheme from "virtual:doc-server/theme";
+import folderTheme from "virtual:unfold/theme";
 import "./tailwind.css";
 import "./style.css";
 // Folder CSS comes last so it overrides the built-in theme (empty module if absent).
-import "virtual:doc-server/theme.css";
+import "virtual:unfold/theme.css";
 
 const slots = Object.entries(folderTheme.layoutSlots ?? {});
 

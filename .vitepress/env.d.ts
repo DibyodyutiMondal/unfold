@@ -1,6 +1,6 @@
 declare module "*.css";
 
-declare module "virtual:doc-server/theme" {
+declare module "virtual:unfold/theme" {
   import type { Component } from "vue";
   import type { EnhanceAppContext } from "vitepress";
 
@@ -17,4 +17,4 @@ declare module "virtual:doc-server/theme" {
   export default theme;
 }
 
-declare module "virtual:doc-server/theme.css";
+declare module "virtual:unfold/theme.css";

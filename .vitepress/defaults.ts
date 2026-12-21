@@ -1,4 +1,4 @@
-// Defaults applied to every folder served by doc-server.
+// Defaults applied to every folder served by unfold.
 export const defaults = {
   description: " ",
   cleanUrls: true,
