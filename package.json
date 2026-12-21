@@ -1,5 +1,6 @@
 {
   "name": "unfold",
+  "license": "MIT",
   "bin": {
     "unfold": "./bin/unfold.ts"
   },
