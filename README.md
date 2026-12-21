@@ -6,13 +6,32 @@ Markdown, Vue, Tailwind, motion, assets — all served by VitePress, zero setup.
 
 ## 💡 Why
 
-You have a folder of notes, specs, or generated docs, and you want to read it as a real site. Normally that means a new VitePress project, `npm install`, and config copied into every folder. doc-server flips that: install once, then point it at any folder. Your folder stays clean (no `node_modules`, no config, no build output), and you still get the full VitePress, Vue and Tailwind toolbox when you want it.
+Rich docs (reports, specs, research, diagrams, PDFs) are mostly read, not written. The usual formats each leave a gap:
 
-**Most useful for:**
+- 📄 **Markdown** is simple, but has no navigation, layout or interactivity.
+- 🌐 **HTML** can do anything, but needs a full editor and drifts in style.
+- 🏗️ **Docs frameworks** look great, but need a project and a build step per folder.
 
-- 📝 People with piles of Markdown (notes, research, project docs, agent- or AI-generated write-ups) who want to browse them nicely
-- 🧪 Anyone who wants to preview or share a docs folder without turning it into a project
-- 🎛️ Developers who like VitePress but are tired of re-scaffolding it
+doc-server fills the gap: keep plain content in your folder, get a consistent VitePress site on top. No `node_modules`, types or tooling needed, which suits AI agents writing the docs.
+
+**Most useful when:**
+
+- 🤖 **An AI agent produced a folder of docs** (plans, specs, research, reports) and you need to review it properly, not scroll through raw files
+- 🔀 **The content is a set of connected docs**, not one file: cross-links, a sidebar and search matter more than formatting
+- 📊 **The docs need more than text**: charts, diagrams, tables, PDFs or small interactive pieces that plain Markdown can't carry
+- ⚡ **It's a one-off or throwaway folder** (a project's notes, an audit, a handoff) that doesn't deserve its own docs project
+
+## 🚀 Usage
+
+```sh
+docs                  # serve the current folder (dev server)
+docs ~/notes          # serve another folder
+docs build ~/notes    # build a static site
+docs preview ~/notes  # preview the build
+docs dev ~/notes --port 4000   # extra flags go to VitePress
+```
+
+`dev` is the default command. The built site is written to your temp dir (see "No pollution" below), not your folder.
 
 ## ✨ Out of the box
 
@@ -31,3 +50,31 @@ None of this is needed to get started. Reach for it when the defaults aren't eno
 
 - ⚙️ **Customizable config**: add a `docs.config.ts` to override the title, nav, sidebar, or anything else in the VitePress config
 - 🖌️ **Customizable theme**: add a `theme.ts` (layout slots, global components, `enhanceApp`) and/or a `theme.css`; they load after the built-in theme
+
+## 📦 Installation
+
+You need [Node.js](https://nodejs.org) 26+ (it runs the TypeScript launcher directly) and [pnpm](https://pnpm.io).
+
+```sh
+git clone <this repo> doc-server
+cd doc-server
+pnpm install
+pnpm link --global   # optional: puts the `docs` command on your PATH
+```
+
+Without the global link, run `node bin/docs.ts` from the repo wherever this guide says `docs`.
+
+> **💡 Recommended: use [Vite+](https://viteplus.dev).** It manages Node and pnpm for you, so there's nothing else to set up. Install it once, open a new terminal, then use `vp` in place of the pnpm commands above:
+>
+> ```powershell
+> irm https://vite.plus/ps1 | iex     # Windows (PowerShell)
+> ```
+>
+> ```sh
+> curl -fsSL https://vite.plus | bash   # macOS / Linux
+> ```
+>
+> ```sh
+> vp install        # install dependencies
+> vp install -g .   # put `docs` on your PATH
+> ```
