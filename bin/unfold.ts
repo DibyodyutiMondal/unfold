@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Usage: docs [dev|build|preview] [dir] [vitepress options...]
+// Usage: unfold [dev|build|preview] [dir] [vitepress options...]
 import { spawnSync } from "node:child_process";
 import { existsSync, statSync } from "node:fs";
 import { resolve } from "node:path";

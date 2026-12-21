@@ -24,18 +24,18 @@ unfold fills the gap: keep plain content in your folder, get a consistent VitePr
 ## 🚀 Usage
 
 ```sh
-docs                  # serve the current folder (dev server)
-docs ~/notes          # serve another folder
-docs build ~/notes    # build a static site
-docs preview ~/notes  # preview the build
-docs dev ~/notes --port 4000   # extra flags go to VitePress
+unfold                  # serve the current folder (dev server)
+unfold ~/notes          # serve another folder
+unfold build ~/notes    # build a static site
+unfold preview ~/notes  # preview the build
+unfold dev ~/notes --port 4000   # extra flags go to VitePress
 ```
 
 `dev` is the default command. The built site is written to your temp dir (see "No pollution" below), not your folder.
 
 ## ✨ Out of the box
 
-- 🚀 **Any folder, one command**: `docs [dev|build|preview] [dir]`; extra args go to VitePress
+- 🚀 **Any folder, one command**: `unfold [dev|build|preview] [dir]`; extra args go to VitePress
 - 🎨 **Tailwind CSS v4**: use utility classes directly in your Markdown, Vue and HTML
 - 🎞️ **[Motion](https://motion.dev)**: `import { animate } from "motion"` (and its other subpaths) works from any folder
 - 🧩 **Vue 3**: `.vue` components and `<script setup>` in pages, no install needed in your folder
@@ -59,10 +59,10 @@ You need [Node.js](https://nodejs.org) 26+ (it runs the TypeScript launcher dire
 git clone <this repo> unfold
 cd unfold
 pnpm install
-pnpm link --global   # optional: puts the `docs` command on your PATH
+pnpm link --global   # optional: puts the `unfold` command on your PATH
 ```
 
-Without the global link, run `node bin/docs.ts` from the repo wherever this guide says `docs`.
+Without the global link, run `node bin/unfold.ts` from the repo wherever this guide says `unfold`.
 
 > **💡 Recommended: use [Vite+](https://viteplus.dev).** It manages Node and pnpm for you, so there's nothing else to set up. Install it once, open a new terminal, then use `vp` in place of the pnpm commands above:
 >
@@ -76,5 +76,5 @@ Without the global link, run `node bin/docs.ts` from the repo wherever this guid
 >
 > ```sh
 > vp install        # install dependencies
-> vp install -g .   # put `docs` on your PATH
+> vp install -g .   # put `unfold` on your PATH
 > ```

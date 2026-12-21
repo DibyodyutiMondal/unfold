@@ -1,7 +1,7 @@
 {
   "name": "unfold",
   "bin": {
-    "docs": "./bin/docs.ts"
+    "unfold": "./bin/unfold.ts"
   },
   "type": "module",
   "scripts": {
